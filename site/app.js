@@ -34,15 +34,34 @@ function cover(){
 function dates(selected){
   return '<nav class="days" aria-label="選擇日期">'+trip.days.map(d=>'<a href="'+dateHash(d.date)+'" '+(selected===d.date?'aria-current="date"':'')+' aria-label="'+short(d.date)+' 星期'+weekday(d.date)+'"><span>週'+weekday(d.date)+'</span><b>'+d.date.slice(8)+'</b></a>').join("")+'</nav>';
 }
+const statusLabels = {
+  booked: "已確定・已訂位",
+  unbooked: "已確定・未訂位",
+  tentative: "暫排"
+};
+
+function statusBadge(state) {
+  const key = Object.hasOwn(statusLabels, state) ? state : "tentative";
+  return '<span class="status ' + key + '">' + statusLabels[key] + '</span>';
+}
+
+function statusFilter() {
+  const options = Object.entries(statusLabels)
+    .map(([key, label]) => '<option value="' + key + '">' + label + '</option>')
+    .join("");
+  return '<label class="status-filter">行程狀態 <select id="status-filter">' +
+    '<option value="">全部</option>' + options + '</select></label>';
+}
+
 function publicAction(i){
   const phone=i.phone?'<a class="action" href="tel:+81'+i.phone.slice(1).replace(/-/g,"")+'">'+icon("tel")+esc(i.phone)+'</a>':"";
   const label=i.url.includes("myreservations")?"訂房人開啟訂單":i.kind==="住宿"?"查看房源":i.kind==="活動"?"划船資訊":"官方網站";
-  return link(i.place?mapUrl(i.place):"","門市導航","pin")+phone+link(i.url,label);
+  return link(i.place?mapUrl(i.place):"",i.kind==="住宿"?"住宿地址導航":"門市導航","pin")+phone+link(i.url,label);
 }
 function record(i){
   const span=i.start?short(i.start)+" "+i.at+(i.end?" → "+(i.end!==i.start?short(i.end)+" ":"")+i.until:""):"";
   const timeHint=i.kind==="住宿"?"入住 → 退房":i.kind==="航班"?"當地起降時間":i.kind;
-  return '<article class="record"><div class="meta">'+esc(i.area)+'</div><h3>'+esc(i.name)+'</h3>'+(span?'<p class="stamp-time">'+icon("clock")+esc(span)+' <small>'+esc(timeHint)+'</small></p>':'')+'<p>'+esc(i.note)+'</p>'+(i.place?'<p class="address">'+esc(i.place)+'</p>':'')+'<div class="actions">'+publicAction(i)+'</div></article>';
+  return '<article class="record"><div class="meta">'+esc(i.area)+' '+(i.kind==='行李'?'':statusBadge(i.status))+'</div><h3>'+esc(i.name)+'</h3>'+(span?'<p class="stamp-time">'+icon("clock")+esc(span)+' <small>'+esc(timeHint)+'</small></p>':'')+'<p>'+esc(i.note)+'</p>'+(i.place?'<p class="address">'+esc(i.place)+'</p>':'')+'<div class="actions">'+publicAction(i)+'</div></article>';
 }
 function infoPage(group){
   const groups={"flight":["航班","行李"],"stay":["住宿"],"car":["取車","還車","租車"],"activity":["活動"]};
@@ -57,12 +76,13 @@ function regionPage(region){
     const ev=d.events.filter(e=>e.area===active);
     const bookings=trip.info.filter(i=>["住宿","取車","還車","活動"].includes(i.kind)&&i.start===d.date&&i.area.startsWith(active));
     if(!ev.length&&!bookings.length)continue;
-    rows+='<section class="region-day"><h3><a href="'+dateHash(d.date)+'">'+short(d.date)+' <small>週'+weekday(d.date)+'</small>'+icon("out")+'</a></h3><div>'+ev.map(e=>eventRow(e,d)).join("")+bookings.map(i=>'<p class="region-extra">'+esc(i.kind)+' · '+esc(i.name)+' '+publicAction(i)+'</p>').join("")+'</div></section>';
+    rows+='<section class="region-day"><h3><a href="'+dateHash(d.date)+'">'+short(d.date)+' <small>週'+weekday(d.date)+'</small>'+icon("out")+'</a></h3><div>'+ev.map(e=>eventRow(e,d)).join("")+bookings.map(i=>'<p class="region-extra">'+statusBadge(i.status)+esc(i.kind)+' · '+esc(i.name)+' '+publicAction(i)+'</p>').join("")+'</div></section>';
   }
-  return '<section class="subhead"><h1>地區探索</h1><p>從目的地找餐廳、景點與在地交通。</p></section><nav class="filters" aria-label="選擇地區">'+regions.map(r=>'<a href="#area/'+r+'" '+(r===active?'aria-current="page"':'')+'>'+r+'</a>').join("")+'</nav><div class="region-title"><h2>'+active+'</h2><span>'+names[active]+'</span></div>'+rows+(trip.ideas.length?'<aside class="ideas"><b>討論中</b> '+trip.ideas.map(esc).join("、")+' · 尚未排定日期</aside>':"");
+  return '<section class="subhead"><h1>地區探索</h1><p>從目的地找餐廳、景點與在地交通。</p></section><nav class="filters" aria-label="選擇地區">'+regions.map(r=>'<a href="#area/'+r+'" '+(r===active?'aria-current="page"':'')+'>'+r+'</a>').join("")+'</nav><div class="region-title"><h2>'+active+'</h2><span>'+names[active]+'</span></div>'+rows+(trip.ideas.length?'<aside class="ideas"><b>暫排</b> '+trip.ideas.map(esc).join("、")+' · 尚未排定日期</aside>':"");
 }
 function eventRow(e,d){
-  let label=e.label, note=e.note, url=e.url, action="地圖", status="預計";
+  let label=e.label, note=e.note, url=e.url, action="地圖";
+  let relatedStatus;
   let extra="";
   let when=e.time;
   const dayInfo=trip.info.filter(i=>i.start===d.date);
@@ -70,14 +90,13 @@ function eventRow(e,d){
   if(car&&/還車|租車|取車/.test(label)){
     label=car.name.replace("Nissan Rent a Car ","")+car.kind; when=car.at||when;
     note=e.label.includes("退房")?"行程預計 10:00 退房，再到門市取車。":car.note;
-    url=mapUrl(car.place);action="門市導航";status="已預約";
+    url=mapUrl(car.place);action="門市導航";relatedStatus=car.status;
   }
-  if(/前退房/.test(label)){label="住宿退房期限";status="期限";note="當天提早出發，請於離開住宿時完成退房。";}
-  if(/可入住/.test(label)){label="住宿開放入住";status="開放時間";note="從此時起可以辦理入住。";}
-  if(/訂位了|已訂位/.test(label)){status="已訂位";label=label.replace(/[（(](訂位了|已訂位)[）)]/g,"");}
+  if(/前退房/.test(label)){label="住宿退房期限";relatedStatus=trip.info.find(i=>i.kind==="住宿"&&i.end===d.date)?.status;note="當天提早出發，請於離開住宿時完成退房。";}
+  if(/可入住/.test(label)){label="住宿開放入住";relatedStatus=dayInfo.find(i=>i.kind==="住宿")?.status;note="從此時起可以辦理入住。";}
   if(/起飛|到福岡|到台灣/.test(label)){
     const flight=dayInfo.find(i=>i.kind==="航班");
-    if(flight){when=(/起飛/.test(label)?flight.at:flight.until)||when;note=flight.name+" · "+flight.area;label=label.replace(/^\s*\d{1,2}:\d{2}\s*/,"");label+=/到台灣/.test(label)||(/起飛/.test(label)&&flight.area.startsWith("台北"))?"（台灣時間）":"（日本時間）";}
+    if(flight){relatedStatus=flight.status;when=(/起飛/.test(label)?flight.at:flight.until)||when;note=flight.name+" · "+flight.area;label=label.replace(/^\s*\d{1,2}:\d{2}\s*/,"");label+=/到台灣/.test(label)||(/起飛/.test(label)&&flight.area.startsWith("台北"))?"（台灣時間）":"（日本時間）";}
   }
   if(/釜飯|花卉村|前往高千穗/.test(label)){const detail=label.match(/[（(](.*)[)）]/);if(detail){note=detail[1];label=label.slice(0,detail.index);}}
   if(/高千穗/.test(label)&&!label.includes("離開")){
@@ -85,7 +104,8 @@ function eventRow(e,d){
     if(act)extra=link(act.url,"划船資訊");
   }
   if(!url){const point=[["金鱗湖","由布院 金鱗湖"],["熊本城","熊本城 熊本市"],["花卉村","Yufuin Floral Village"],["出發門司港","門司港駅"],["前往高千穗","高千穂峡"]].find(x=>label.includes(x[0]));if(point)url=mapUrl(point[1]);}
-  return '<article class="event"><time>'+esc(when)+'</time><div><span class="status '+(status==="預計"?"":"booked")+'">'+status+'</span><h3>'+esc(label)+'</h3>'+(note?'<p>'+esc(note)+'</p>':'')+(url||extra?'<div class="actions">'+link(url,action,"pin")+extra+'</div>':'')+'</div></article>';
+  const state = e.status || relatedStatus || "tentative";
+  return '<article class="event" data-status="'+esc(state)+'"><time>'+esc(when)+'</time><div>'+statusBadge(state)+'<h3>' +esc(label)+'</h3>'+(note?'<p>'+esc(note)+'</p>':'')+(url||extra?'<div class="actions">'+link(url,action,"pin")+extra+'</div>':'')+'</div></article>';
 }
 function daily(d){
   const idx=trip.days.indexOf(d);
@@ -97,8 +117,8 @@ function daily(d){
   if(car)deadlines.push(esc(car.at)+" 前還車 "+link(mapUrl(car.place),"門市導航","pin"));
   const route=[...(new Set([d.title, d.sleep].filter(Boolean)))].join(" → ");
   const heading=idx===0&&d.title==="福岡"?"抵達福岡":idx===8&&d.title==="熊本"?"熊本出發":idx===5&&d.title==="由布院＋高千穗峽"?"由布院 → 高千穗 → 熊本":route;
-  const stayText=stay?'<p class="meta">'+esc(stay.area)+'</p><h3>'+esc(stay.name)+'</h3><p>'+short(stay.start)+' 至 '+short(stay.end)+'<br>入住 '+esc(stay.at)+' 起 · 退房 '+esc(stay.until)+' 前</p>'+publicAction(stay):'<h3>回程日</h3><a class="action" href="#info/flight">查看航班 '+icon("out")+'</a>';
-  return (idx===0?cover():"")+'<div class="day-toolbar"><h2>每日行程</h2><span>2027 年 1 月</span></div>'+dates(d.date)+'<section class="day-layout"><div><div class="day-heading"><div class="day-num">DAY '+String(idx+1).padStart(2,"0")+'</div><div><h2>'+esc(heading)+'</h2><p>'+short(d.date)+'（'+weekday(d.date)+'）'+(stay?' · 今晚住'+esc(stay.area):' · 返回台灣')+'</p></div><button id="share" aria-label="分享這一天的連結" title="分享這一天">'+icon("share")+'</button></div>'+(deadlines.length?'<div class="deadline">'+icon("clock")+'<div><b>當天時限</b><p>'+deadlines.join("　／　")+'</p></div></div>':'')+'<div class="timeline">'+(d.events.map(e=>eventRow(e,d)).join("")||'<p>這一天的活動尚未排定。</p>')+'</div></div><aside class="daily-aside"><section><h2>'+icon("bed")+(stay?"今晚住宿":"返程資訊")+'</h2>'+stayText+'</section><section class="trip-route"><h2>'+icon("area")+'全程路線</h2>'+regions.map(r=>'<a href="#area/'+r+'"><i></i>'+r+'<small>'+names[r]+'</small></a>').join("")+'</section></aside></section>';
+  const stayText=stay?'<p class="meta">'+esc(stay.area)+' '+statusBadge(stay.status)+'</p><h3>'+esc(stay.name)+'</h3><p>'+short(stay.start)+' 至 '+short(stay.end)+'<br>入住 '+esc(stay.at)+' 起 · 退房 '+esc(stay.until)+' 前</p>'+publicAction(stay):'<h3>回程日</h3><a class="action" href="#info/flight">查看航班 '+icon("out")+'</a>';
+  return (idx===0?cover():"")+'<div class="day-toolbar"><h2>每日行程</h2><span>2027 年 1 月</span></div>'+dates(d.date)+'<section class="day-layout"><div><div class="day-heading"><div class="day-num">DAY '+String(idx+1).padStart(2,"0")+'</div><div><h2>'+esc(heading)+'</h2><p>'+short(d.date)+'（'+weekday(d.date)+'）'+(stay?' · 今晚住'+esc(stay.area):' · 返回台灣')+'</p></div><button id="share" aria-label="分享這一天的連結" title="分享這一天">'+icon("share")+'</button></div>'+(deadlines.length?'<div class="deadline">'+icon("clock")+'<div><b>當天時限</b><p>'+deadlines.join("　／　")+'</p></div></div>':'')+statusFilter()+'<p id="filter-empty" class="filter-empty" hidden>當天沒有符合這個狀態的行程。</p><div class="timeline">'+(d.events.map(e=>eventRow(e,d)).join("")||'<p>這一天的活動尚未排定。</p>')+'</div></div><aside class="daily-aside"><section><h2>'+icon("bed")+(stay?"今晚住宿":"返程資訊")+'</h2>'+stayText+'</section><section class="trip-route"><h2>'+icon("area")+'全程路線</h2>'+regions.map(r=>'<a href="#area/'+r+'"><i></i>'+r+'<small>'+names[r]+'</small></a>').join("")+'</section></aside></section>';
 }
 function render(){
   const [modeRaw,arg]=location.hash.slice(1).split("/").map(s=>{try{return decodeURIComponent(s)}catch{return ""}});
@@ -107,6 +127,14 @@ function render(){
     const d=trip.days.find(d=>d.date===arg)||trip.days.find(d=>d.date===lastDay)||trip.days[0];
     lastDay=d.date;page.innerHTML=daily(d);
     const active=page.querySelector('.days [aria-current]');active.parentElement.scrollLeft=active.offsetLeft-active.parentElement.offsetLeft-active.parentElement.clientWidth/2+active.clientWidth/2;
+    const selector = page.querySelector("#status-filter");
+    selector.addEventListener("change", () => {
+      const events = [...page.querySelectorAll(".timeline .event")];
+      for (const item of events) {
+        item.hidden = Boolean(selector.value && item.dataset.status !== selector.value);
+      }
+      page.querySelector("#filter-empty").hidden = !selector.value || events.some(item => !item.hidden);
+    });
     const share=page.querySelector("#share");
     share.onclick=async()=>{const url=new URL(dateHash(lastDay),location.href).href;
       try{if(navigator.share){await navigator.share({title:"九州旅途手冊 "+short(lastDay),url});}else{await navigator.clipboard.writeText(url);share.textContent="已複製";}}

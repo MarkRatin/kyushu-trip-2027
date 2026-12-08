@@ -14,7 +14,7 @@ from openpyxl import load_workbook
 ROOT = Path(__file__).resolve().parents[1]
 START = date(2027, 1, 9)
 DATES = [(START + timedelta(days=n)).isoformat() for n in range(9)]
-HEADERS = ["分類", "項目", "開始日期", "開始時間", "結束日期", "結束時間", "地區／航線", "旅伴須知（網站公開）", "導航目的地（公開場所）", "公開網頁", "門市電話"]
+HEADERS = ["分類", "項目", "開始日期", "開始時間", "結束日期", "結束時間", "地區／航線", "旅伴須知（網站公開）", "導航地址（網站公開）", "公開網頁", "門市電話"]
 KEYS = "kind name start at end until area note place url phone".split()
 KINDS = {"航班", "住宿", "活動", "租車", "取車", "還車", "行李"}
 MAP_HOSTS = {"maps.app.goo.gl", "maps.google.com", "www.google.com", "goo.gl"}
@@ -62,6 +62,28 @@ def region_for(text, default):
     return default
 
 
+STATUS_LABELS = {
+    "已確定・已訂位": "booked",
+    "已確定・未訂位": "unbooked",
+    "暫排": "tentative",
+}
+MARKERS = {**STATUS_LABELS, "已訂位": "booked", "未訂位": "unbooked"}
+
+
+def event_status(text):
+    """Explicit spreadsheet markers take precedence over legacy reservation notes."""
+    prefix = re.match(r"^【([^】]+)】\s*", text)
+    state = None
+    if prefix and prefix[1] in MARKERS:
+        state = MARKERS[prefix[1]]
+        text = text[prefix.end():]
+    legacy = re.search(r"[（(](訂位了|已訂位|未訂位|暫排)[）)]", text)
+    if legacy:
+        state = state or MARKERS.get(legacy[1], "booked")
+        text = (text[:legacy.start()] + text[legacy.end():]).strip()
+    return text, state
+
+
 def itinerary(ws):
     if ws["A20"].value != "住宿":
         raise ValueError("行程表的時間列或住宿列已搬移，請確認範圍")
@@ -80,7 +102,7 @@ def itinerary(ws):
             cell = ws.cell(row, col)
             if not cell.value:
                 continue
-            label = public_text(cell.value)
+            label, status = event_status(public_text(cell.value))
             hour = plain(ws.cell(row, 1).value)
             clock = re.search(r"(?<!\d)(\d{1,2}):(\d{2})", label)
             when = f"{int(clock[1]):02}:{clock[2]}" if clock else hour
@@ -99,16 +121,16 @@ def itinerary(ws):
             if label.startswith(("(", "（")) and events:
                 events[-1]["note"] = label.strip("()（）")
                 continue
-            events.append(dict(time=when, label=label, area=place, url=link, note=note))
+            events.append(dict(time=when, label=label, area=place, url=link, note=note, status=status))
         days.append(dict(date=iso, title=title, area=area, sleep=home, events=events))
     return days
 
 
 def info_rows(ws):
-    if [c.value for c in ws[1][:11]] != HEADERS:
+    if [c.value for c in ws[1][:12]] != HEADERS + ["行程狀態"]:
         raise ValueError("旅遊資訊標題列有變動")
     result = []
-    for cells in ws.iter_rows(min_row=2, max_col=11):
+    for cells in ws.iter_rows(min_row=2, max_col=12):
         if not any(c.value for c in cells):
             continue
         fields = dict(zip(KEYS, [plain(c.value) for c in cells]))
@@ -116,8 +138,10 @@ def info_rows(ws):
             raise ValueError("旅遊資訊分類或項目缺漏")
         for key in ("name", "area", "note", "place"):
             public_text(fields[key])
-        if fields["place"] and fields["kind"] == "住宿":
-            raise ValueError("住宿門牌應保留在訂單內")
+        selection = plain(cells[11].value)
+        if selection and selection not in STATUS_LABELS:
+            raise ValueError("行程狀態需選用下拉選單內的項目")
+        fields["status"] = STATUS_LABELS.get(selection, "tentative")
         for key in ("start", "end"):
             if fields[key] and fields[key] not in DATES:
                 raise ValueError("旅遊資訊日期超出本次旅程")
