@@ -103,6 +103,12 @@ def itinerary(ws):
             if not cell.value:
                 continue
             label, status = event_status(public_text(cell.value))
+            category_match = re.match(r"^【分類[：:]([^】]+)】\s*", label)
+            category = category_match[1].strip() if category_match else ""
+            if category_match:
+                label = label[category_match.end():]
+            label, embedded_status = event_status(label)
+            status = status or embedded_status
             hour = plain(ws.cell(row, 1).value)
             clock = re.search(r"(?<!\d)(\d{1,2}):(\d{2})", label)
             when = f"{int(clock[1]):02}:{clock[2]}" if clock else hour
@@ -121,7 +127,7 @@ def itinerary(ws):
             if label.startswith(("(", "（")) and events:
                 events[-1]["note"] = label.strip("()（）")
                 continue
-            events.append(dict(time=when, label=label, area=place, url=link, note=note, status=status))
+            events.append(dict(time=when, label=label, area=place, url=link, note=note, status=status, category=category))
         days.append(dict(date=iso, title=title, area=area, sleep=home, events=events))
     return days
 

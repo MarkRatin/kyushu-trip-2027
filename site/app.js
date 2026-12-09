@@ -2,6 +2,7 @@
 const paths = {
   day:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-14 5h4"/>',
   area:'<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/>',
+  explore:'<path d="M4 4v7m4-7v7M4 8h4M6 11v9m9-16v16m0-16c3 0 5 3 5 7h-5"/>',
   info:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V4h8v3M3 12c5 3 13 3 18 0m-9 0v3"/>',
   pin:'<path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0z"/><circle cx="12" cy="10" r="2"/>',
   out:'<path d="M7 17 18 6M8 6h10v10"/>',
@@ -19,7 +20,7 @@ const dateHash=d=>"#day/"+d;
 const mapUrl=place=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(place);
 const link=(url,label,symbol="out")=>url?'<a class="action" target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+icon(symbol)+esc(label)+'</a>':"";
 const regions=["福岡","門司港","由布院","高千穗","熊本"];
-const navs={day:"每日行程",area:"地區探索",info:"旅行資訊"};
+const navs={day:"每日行程",area:"地區探索",explore:"吃喝景點",info:"旅行資訊"};
 const names={福岡:"FUKUOKA",門司港:"MOJIKO",由布院:"YUFUIN",高千穗:"TAKACHIHO",熊本:"KUMAMOTO"};
 const page=document.querySelector("main");
 let trip, lastDay;
@@ -80,6 +81,53 @@ function regionPage(region){
   }
   return '<section class="subhead"><h1>地區探索</h1><p>從目的地找餐廳、景點與在地交通。</p></section><nav class="filters" aria-label="選擇地區">'+regions.map(r=>'<a href="#area/'+r+'" '+(r===active?'aria-current="page"':'')+'>'+r+'</a>').join("")+'</nav><div class="region-title"><h2>'+active+'</h2><span>'+names[active]+'</span></div>'+rows+(trip.ideas.length?'<aside class="ideas"><b>暫排</b> '+trip.ideas.map(esc).join("、")+' · 尚未排定日期</aside>':"");
 }
+
+const categoryRules = [
+  ["拉麵", /拉麵|ラーメン/i],
+  ["燒肉", /燒肉|焼肉|烤肉/],
+  ["壽司", /壽司|寿司|すし/],
+  ["鍋物", /牛腸鍋|火鍋|もつ鍋/],
+  ["漢堡排", /漢堡排|ハンバーグ/],
+  ["炸豬排", /炸豬排|とんかつ/],
+  ["麵包", /麵包|パン/],
+  ["釜飯", /釜飯/],
+  ["肉料理", /黒毛和牛|肉の山翔|肉屋肉一/],
+  ["景點", /金鱗湖|花卉村|熊本城|高千穗峽划船/],
+  ["酒吧", /酒吧|bar/i]
+];
+
+function explorePage() {
+  const grouped = new Map();
+  const unknown = [];
+  for (const day of trip.days) {
+    for (const event of day.events) {
+      const name = event.category || categoryRules.find(([, pattern]) => pattern.test(event.label))?.[0];
+      if (name) {
+        if (!grouped.has(name)) grouped.set(name, []);
+        grouped.get(name).push({day, event});
+      } else if (event.url) {
+        unknown.push({day, event});
+      }
+    }
+  }
+  const sections = [...grouped].map(([name, items]) =>
+    '<section class="catalog-group" id="category-' + encodeURIComponent(name) + '"><div class="catalog-heading"><h2>' + esc(name) +
+    '</h2><span>' + items.length + (name === "景點" ? ' 個' : ' 筆') +
+    '</span></div><div>' + items.map(({day, event}) =>
+      '<article class="catalog-item"><div><a class="catalog-date" href="' + dateHash(day.date) +
+      '">' + short(day.date) + ' 週' + weekday(day.date) + '</a>' + statusBadge(event.status) +
+      '<h3>' + esc(event.label) + '</h3><p>' + esc(event.area) + '</p></div>' +
+      link(event.url, "地圖", "pin") + '</article>').join("") + '</div></section>'
+  ).join("");
+  const index = [...grouped].map(([name, items]) =>
+    '<a href="#explore/' + encodeURIComponent(name) + '">' + esc(name) +
+    '<strong>' + items.length + '</strong><small>' + (name === "景點" ? "個" : "筆") + '</small></a>'
+  ).join("");
+  return '<section class="subhead"><h1>吃喝與景點</h1><p>行程表中安排的地點，含暫排行程。數量依行程筆數計算。</p></section>' +
+    '<nav class="catalog-index" aria-label="類別快速查詢">' + index + '</nav><div class="catalog">' + (sections || '<p>還沒有可分類的地點。</p>') + '</div>' +
+    (unknown.length ? '<p class="catalog-note">另有 ' + unknown.length + ' 筆地點待分類，可在行程表補上分類。</p>' : '');
+}
+
 function eventRow(e,d){
   let label=e.label, note=e.note, url=e.url, action="地圖";
   let relatedStatus;
@@ -140,7 +188,10 @@ function render(){
       try{if(navigator.share){await navigator.share({title:"九州旅途手冊 "+short(lastDay),url});}else{await navigator.clipboard.writeText(url);share.textContent="已複製";}}
       catch(err){if(err.name!=="AbortError")window.prompt("複製這一天的網址",url);}
     };
-  }else page.innerHTML=mode==="area"?regionPage(arg):infoPage(arg);
+  }else page.innerHTML=mode==="area"?regionPage(arg):mode==="explore"?explorePage():infoPage(arg);
+  if (mode === "explore" && arg) {
+    requestAnimationFrame(() => document.getElementById("category-" + encodeURIComponent(arg))?.scrollIntoView());
+  }
   navigation(mode);document.title=(mode==="day"?short(lastDay)+" 每日行程":navs[mode])+"｜九州旅途手冊";
 }
 async function start(){
