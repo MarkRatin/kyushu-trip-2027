@@ -168,17 +168,25 @@ function eventRow(e,d){
     const route = (origin, destination) => "https://www.google.com/maps/dir/?api=1&origin=" +
       encodeURIComponent(origin) + "&destination=" + encodeURIComponent(destination) + "&travelmode=transit";
     const inbound = isMusashi
-      ? '<p><b>上一站</b> 黒毛和牛・博多牛まぶし 武蔵 → 步行至博多站（筑紫口）→ JR 福北豐線（篠栗線）→ 城戶南藏院前站 → 步行約 3 分鐘到南藏院</p>' +
-        link(route("黒毛和牛 博多牛まぶし 武蔵", "南蔵院 福岡県篠栗町"), "從午餐地點查路線")
-      : '<p><b>上一站</b> ' + esc(before?.label || "待確認") + ' → 南藏院。交通方式與上下車站待確認。</p>';
+      ? '<div class="journey"><div class="journey-heading"><strong>午餐 → 南藏院</strong><span>JR 快速約 20 分鐘</span></div>' +
+        '<ol class="journey-steps"><li><b>博多牛まぶし 武蔵</b><small>步行約 2 分鐘</small></li>' +
+        '<li><b>博多站</b><span class="line-badge">JR 福北豐線・篠栗線</span><small>確認列車停靠站</small></li>' +
+        '<li><b>城戶南藏院前站</b><small>步行約 3 分鐘</small></li><li><b>南藏院</b></li></ol>' +
+        link(route("黒毛和牛 博多牛まぶし 武蔵", "南蔵院 福岡県篠栗町"), "用 Google 地圖查班次") + '</div>'
+      : '<div class="journey"><div class="journey-heading"><strong>上一站 → 南藏院</strong></div><p>' +
+        esc(before?.label || "起點待確認") + ' → 南藏院</p><p>路線與時間待確認</p></div>';
     const outbound = isOoyama
-      ? '<p><b>下一站</b> 南藏院 → 步行至城戶南藏院前站 → JR 福北豐線往博多站 → 轉乘或步行至博多牛腸鍋大山本店。詳細車次與轉乘請查詢路線。</p>' +
-        link(route("南蔵院 福岡県篠栗町", "博多もつ鍋おおやま 本店"), "前往晚餐查路線")
-      : '<p><b>下一站</b> 南藏院 → ' + esc(after?.label || "待確認") + '。交通方式與上下車站待確認。</p>';
+      ? '<div class="journey"><div class="journey-heading"><strong>南藏院 → 晚餐</strong><span>全程時間待查詢</span></div>' +
+        '<ol class="journey-steps"><li><b>南藏院</b><small>步行約 3 分鐘</small></li>' +
+        '<li><b>城戶南藏院前站</b><span class="line-badge">JR 福北豐線・篠栗線</span></li>' +
+        '<li><b>博多站</b><small>轉乘或步行，請查地圖</small></li><li><b>牛腸鍋大山本店</b></li></ol>' +
+        link(route("南蔵院 福岡県篠栗町", "博多もつ鍋おおやま 本店"), "用 Google 地圖查路線") + '</div>'
+      : '<div class="journey"><div class="journey-heading"><strong>南藏院 → 下一站</strong></div><p>南藏院 → ' +
+        esc(after?.label || "目的地待確認") + '</p><p>路線與時間待確認</p></div>';
     transport = '<section class="transport" aria-label="南藏院前後交通">' +
-      '<h4>銜接前後行程</h4>' + inbound + outbound +
-      '<p>JR 博多站至城戶南藏院前站，官方資訊列快速列車約 20 分鐘。請確認列車停靠站及實際班次。</p>' +
-      '<div class="actions">' + link("https://nanzoin.net/access/", "南藏院官方交通資訊") + '</div></section>';
+      '<h4>交通路線</h4>' + inbound + outbound +
+      '<p class="journey-note">JR 時間為車程參考，未含步行與候車。實際班次及停靠站請出發前確認。</p>' +
+      link("https://nanzoin.net/access/", "南藏院官方交通資訊") + '</section>';
   }
   if(/釜飯|花卉村|前往高千穗/.test(label)){const detail=label.match(/[（(](.*)[)）]/);if(detail){note=detail[1];label=label.slice(0,detail.index);}}
   if(/高千穗/.test(label)&&!label.includes("離開")){
