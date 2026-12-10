@@ -160,6 +160,9 @@ function eventRow(e,d){
     note = "建議 " + when + " 從博多站出發，抵達時間及班次待確認。";
     url = mapUrl("南蔵院 福岡県篠栗町");
   }
+  if (/^出發前往由布院/.test(label) && d.sleep === "由布院") {
+    note = "當晚與前一晚都住在由布院，這筆出發的目的地待確認。";
+  }
   if(/釜飯|花卉村|前往高千穗/.test(label)){const detail=label.match(/[（(](.*)[)）]/);if(detail){note=detail[1];label=label.slice(0,detail.index);}}
   if(/高千穗/.test(label)&&!label.includes("離開")){
     const act=dayInfo.find(i=>i.kind==="活動");
@@ -170,106 +173,53 @@ function eventRow(e,d){
   return '<article class="event" data-status="'+esc(state)+'"><time>'+esc(when)+'</time><div>'+statusBadge(state)+'<h3>' +esc(label)+'</h3>'+(note?'<p>'+esc(note)+'</p>':'')+(url||extra?'<div class="actions">'+link(url,action,"pin")+extra+'</div>':'')+'</div></article>';
 }
 
-const knownPlaces = {
-  "sNrJFttHURREFUAi7": "The Full Full Hakata",
-  "anDBqyG2LAuoNGjT9": "肉屋肉一 博多店",
-  "jDe2V1yAuCxdHtCK6": "33.5867236,130.3999928",
-  "2vNFZRYWKvokcvKG6": "肉の山翔 福岡",
-  "g1un5cT76bD7MKdZ7": "Kuromatsu Daimyo 福岡",
-  "W5sBzfTv2KhHsHTj6": "黒毛和牛 博多牛まぶし 武蔵",
-  "adAWTwbUizdjkzmP8": "博多もつ鍋おおやま 本店",
-  "nJZQoXr71vcTDdK37": "焼肉ホルモンくたみや 神水店",
-  "3DfUaSRWR7FZxkNM6": "由布釜飯 心 金鱗湖本店",
-  "9MqkAemc8SYm7ENZ9": "寿司酒場みるく 熊本 下通"
-};
-
-function eventPlace(e, day) {
-  const text = e.label;
-  if (e.url) {
-    const known = Object.entries(knownPlaces).find(([key]) => e.url.includes(key));
-    if (known && !(text.includes("ShinShin"))) return {name: text.replace(/[（(].*?[）)]/g, "").trim(), query: known[1]};
-    return {name: text, query: "", map: e.url};
-  }
-  const points = [
-    ["南藏院", "南藏院", "南蔵院 福岡県篠栗町"],
-    ["金鱗湖", "金鱗湖", "金鱗湖 由布市"],
-    ["花卉村", "湯布院花卉村", "Yufuin Floral Village"],
-    ["熊本城", "熊本城", "熊本城"],
-    ["高千穗峽划船", "高千穗峽", "高千穂峡貸しボート"],
-    ["前往高千穗", "高千穗峽", "高千穂峡貸しボート"],
-    ["出發門司港", "門司港", "門司港駅"],
-    ["到福岡", "福岡機場", "福岡空港"],
-    ["熊本起飛", "熊本機場", "熊本空港"]
-  ];
-  const point = points.find(([part]) => text.includes(part));
-  if (point) return {name: point[1], query: point[2]};
-  const rent = trip.info.find(i => i.kind === "取車" && i.start === day.date);
-  const returned = trip.info.find(i => i.kind === "還車" && i.start === day.date);
-  if (/租車|取車/.test(text) && rent) return {name: "博多站南取車門市", query: rent.place};
-  if (/還車/.test(text) && returned) return {name: "熊本站前還車門市", query: returned.place};
-  return {name: text, query: ""};
-}
-
-function routeBefore(day, e, index, start) {
-  const text = e.label;
-  if (/到台灣|前退房|可入住|前離開/.test(text) || (day.date === trip.days[0].date && /起飛/.test(text))) return "";
-  const earlier = day.events.slice(0, index);
-  const previous = [...earlier].reverse().find(item =>
-    !/前退房|可入住|前離開/.test(item.label) || /租車|取車/.test(item.label)
-  ) || null;
-  if (previous && /起飛/.test(previous.label)) return "";
-  const origin = previous ? eventPlace(previous, day) : start;
-  const destination = eventPlace(e, day);
-  if (!origin) return "";
-  const guide = day.date === "2027-01-11" && previous?.url?.includes("W5sBzfTv2KhHsHTj6") && text.includes("南藏院");
-  const airportToBread = day.date === "2027-01-09" && previous?.label.includes("到福岡") && e.url?.includes("sNrJFttHURREFUAi7");
-  const back = day.date === "2027-01-11" && previous?.label.includes("南藏院") && e.url?.includes("adAWTwbUizdjkzmP8");
-  const same = origin.query && origin.query === destination.query;
-  const rental = (day.date > "2027-01-12" && day.date < "2027-01-14") ||
-    (day.date === "2027-01-12" && e.time > "10:30") ||
-    (day.date === "2027-01-14" && e.time <= "19:00");
-  const driveToGorge = day.date === "2027-01-14" && /出發前往高千穗/.test(text);
-  const walkToLake = day.date === "2027-01-13" && !previous && /金鱗湖/.test(text);
-  const duration = guide ? "JR 車程約 20 分鐘" : driveToGorge ? "車程約 2.5 小時" :
-    walkToLake ? "步行約 3 分鐘" : same ? "同一地點" : "時間待查詢";
-  const mode = walkToLake ? "walking" : rental ? "driving" : "transit";
-  const route = origin.query && destination.query && !same
-    ? "https://www.google.com/maps/dir/?api=1&origin=" + encodeURIComponent(origin.query) +
-      "&destination=" + encodeURIComponent(destination.query) + "&travelmode=" + mode : "";
-  let details = "";
-  if (driveToGorge) details = '<p>依行程表估計車程約 2.5 小時，停車與路況另計。</p>';
-  else if (walkToLake) details = '<p>住宿資訊標示步行至金鱗湖約 3 分鐘。</p>';
-  else if (airportToBread) details = '<p>福岡機場站 → 地下鐵空港線 → 祇園站 → 步行至麵包店。</p><p>班次與全程時間請查詢地圖。</p>';
-  else if (guide) details = '<p>步行至博多站 · JR 福北豐線（篠栗線）</p><p>博多站 → 城戶南藏院前站 → 步行約 3 分鐘</p><p>快速車程約 20 分鐘，班次與停靠站待確認。</p>';
-  else if (back) details = '<p>步行至城戶南藏院前站 · JR 福北豐線（篠栗線）</p><p>城戶南藏院前站 → 博多站 → 轉乘或步行至晚餐</p>';
-  else if (same) details = '<p>兩項安排在同一地點。</p>';
-  else details = '<p>' + (rental ? "自駕路線可查地圖，實際路況待確認。" : "交通方式、上下站與時間待確認。") + '</p>';
-  return '<details class="leg"><summary><span class="leg-mode">' + (walkToLake ? "步行" : airportToBread ? "地下鐵・步行" : guide || back ? "JR・步行" : same ? "同地點" : rental ? "自駕參考" : "交通待確認") +
-    '</span><span class="leg-duration">' + duration + '</span><span class="leg-points">' + esc(origin.name) + ' → ' + esc(destination.name) +
-    '</span></summary><div class="leg-body">' + details +
-    (route ? link(route, "開啟 Google 地圖路線") : '<p>地點或分店待確認後提供完整路線。</p>' + (destination.map ? link(destination.map, "查看目的地") : "")) + '</div></details>';
-}
-
-function departure(day) {
-  if (day.date === trip.days[0].date) return {html: '<p class="departure-note">抵達日 · 從福岡機場開始日本行程</p>', start: null};
-  const stay = trip.info.find(i => i.kind === "住宿" && i.start < day.date && day.date <= i.end);
-  if (!stay) return {html: '<p class="departure-note">出發住宿待確認</p>', start: null};
+function departure(day, stay) {
+  if (day === trip.days[0]) return '<p class="departure-note">抵達日 · 從福岡機場國際線航廈開始日本行程</p>';
+  if (!stay) return '<p class="departure-note">出發住宿待確認</p>';
   const first = day.events[0];
-  const explicit = first && /出發/.test(first.label) ? first.time : null;
-  const early = first && first.time < "09:00" && !explicit;
-  const time = explicit || (early ? "" : "09:00");
-  const detail = early ? '已有 ' + esc(first.time) + ' 行程，出發時間待確認' : (explicit ? '出發時間' : '預計出發') + ' ' + esc(time);
-  return {html:'<div class="departure"><b>' + detail + '</b><span>' + esc(stay.name) + '</span>' +
-    link(mapUrl(stay.place), "住宿地圖", "pin") + '</div>',
-    start: {name: stay.area + "住宿", query: stay.place}};
+  const explicit = first && /出發/.test(first.label);
+  const lakeMorning = first && /金鱗湖看晨霧/.test(first.label) && first.time === "06:00" && stay.place.includes("湯布院町川上1777-1");
+  let detail = "預計出發 09:00";
+  if (explicit) detail = "出發時間 " + first.time;
+  else if (lakeMorning) detail = "建議 05:55 出發 · 06:00 看晨霧";
+  else if (first && first.time < "09:00") detail = "出發需早於 " + first.time;
+  return '<div class="departure"><b>' + esc(detail) + '</b><span>' + esc(stay.name) + '</span>' +
+    (stay.place ? link(mapUrl(stay.place), "住宿地圖", "pin") : "") + '</div>';
 }
 
 function timeline(day) {
-  const {html, start} = departure(day);
-  return html + '<div class="timeline">' + (day.events.map((e, index) =>
-    '<div class="timeline-entry" data-status="' + esc(e.status || "tentative") + '">' +
-    routeBefore(day, e, index, start) + eventRow(e, day) + '</div>'
-  ).join("") || '<p>這一天的活動尚未排定。</p>') + '</div>';
+  const morning = trip.info.find(i => i.kind === "住宿" && i.start < day.date && day.date <= i.end);
+  const evening = trip.info.find(i => i.kind === "住宿" && i.start <= day.date && day.date < i.end);
+  const eveningStop = lodgingStop(evening);
+  const checkIn = day.events.find(event => event.label.includes("可入住"));
+  let origin = lodgingStop(morning);
+  let previousLocation = null;
+  const entries = day.events.map(event => {
+    let route = "";
+    if (event.label.includes("可入住")) {
+      route = routeCard(origin, eveningStop, transportByPair[origin?.id + ":" + eveningStop?.id]);
+      origin = eveningStop;
+    } else if (!/到台灣|前退房|前離開|^出發前往由布院|^\d{1,2}:\d{2}起飛/.test(event.label) || /取車|租車/.test(event.label)) {
+      const destination = eventPlace(event, day);
+      const recipe = transportByPair[origin?.id + ":" + destination.id];
+      let alternate = "";
+      if (origin?.id === "bar" && destination.id === "shinshin" && previousLocation?.id === "kuromatsu") {
+        alternate = '<p class="leg-note">若略過酒吧，從炸豬排店步行約 15–25 分。</p>' +
+          link(routeLink(previousLocation, destination, "walking"), "炸豬排店 → ShinShin", "pin");
+      }
+      route = routeCard(origin, destination, recipe, alternate);
+      previousLocation = origin;
+      origin = destination;
+    }
+    return '<div class="timeline-entry">' + route + eventRow(event, day) + '</div>';
+  }).join("");
+  const home = !checkIn && origin && eveningStop
+    ? routeCard(origin, eveningStop, transportByPair[origin.id + ":" + eveningStop.id]) : "";
+  return departure(day, morning) + '<div class="timeline">' +
+    (entries || '<p>這一天的活動尚未排定。</p>') +
+    (home ? '<div class="timeline-entry timeline-home">' + home +
+      '<article class="event"><div></div><div><h3>返回住宿</h3></div></article></div>' : '') +
+    '</div>';
 }
 
 function daily(d){
