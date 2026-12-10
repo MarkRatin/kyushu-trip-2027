@@ -141,7 +141,6 @@ function eventRow(e,d){
   let label=e.label, note=e.note, url=e.url, action="地圖";
   let relatedStatus;
   let extra="";
-  let transport="";
   let when=e.time;
   const dayInfo=trip.info.filter(i=>i.start===d.date);
   const car=dayInfo.find(i=>i.kind===(label.includes("還車")?"還車":"取車"));
@@ -158,35 +157,8 @@ function eventRow(e,d){
   }
   if (label.includes("南藏院")) {
     label = "南藏院";
-    note = "建議時間，實際出發及列車班次待確認。";
+    note = "建議 " + when + " 從博多站出發，抵達時間及班次待確認。";
     url = mapUrl("南蔵院 福岡県篠栗町");
-    const index = d.events.indexOf(e);
-    const before = d.events[index - 1];
-    const after = d.events[index + 1];
-    const isMusashi = before?.url?.includes("W5sBzfTv2KhHsHTj6");
-    const isOoyama = after?.url?.includes("adAWTwbUizdjkzmP8");
-    const route = (origin, destination) => "https://www.google.com/maps/dir/?api=1&origin=" +
-      encodeURIComponent(origin) + "&destination=" + encodeURIComponent(destination) + "&travelmode=transit";
-    const inbound = isMusashi
-      ? '<div class="journey"><div class="journey-heading"><strong>午餐 → 南藏院</strong><span>JR 快速約 20 分鐘</span></div>' +
-        '<ol class="journey-steps"><li><b>博多牛まぶし 武蔵</b><small>步行約 2 分鐘</small></li>' +
-        '<li><b>博多站</b><span class="line-badge">JR 福北豐線・篠栗線</span><small>確認列車停靠站</small></li>' +
-        '<li><b>城戶南藏院前站</b><small>步行約 3 分鐘</small></li><li><b>南藏院</b></li></ol>' +
-        link(route("黒毛和牛 博多牛まぶし 武蔵", "南蔵院 福岡県篠栗町"), "用 Google 地圖查班次") + '</div>'
-      : '<div class="journey"><div class="journey-heading"><strong>上一站 → 南藏院</strong></div><p>' +
-        esc(before?.label || "起點待確認") + ' → 南藏院</p><p>路線與時間待確認</p></div>';
-    const outbound = isOoyama
-      ? '<div class="journey"><div class="journey-heading"><strong>南藏院 → 晚餐</strong><span>全程時間待查詢</span></div>' +
-        '<ol class="journey-steps"><li><b>南藏院</b><small>步行約 3 分鐘</small></li>' +
-        '<li><b>城戶南藏院前站</b><span class="line-badge">JR 福北豐線・篠栗線</span></li>' +
-        '<li><b>博多站</b><small>轉乘或步行，請查地圖</small></li><li><b>牛腸鍋大山本店</b></li></ol>' +
-        link(route("南蔵院 福岡県篠栗町", "博多もつ鍋おおやま 本店"), "用 Google 地圖查路線") + '</div>'
-      : '<div class="journey"><div class="journey-heading"><strong>南藏院 → 下一站</strong></div><p>南藏院 → ' +
-        esc(after?.label || "目的地待確認") + '</p><p>路線與時間待確認</p></div>';
-    transport = '<section class="transport" aria-label="南藏院前後交通">' +
-      '<h4>交通路線</h4>' + inbound + outbound +
-      '<p class="journey-note">JR 時間為車程參考，未含步行與候車。實際班次及停靠站請出發前確認。</p>' +
-      link("https://nanzoin.net/access/", "南藏院官方交通資訊") + '</section>';
   }
   if(/釜飯|花卉村|前往高千穗/.test(label)){const detail=label.match(/[（(](.*)[)）]/);if(detail){note=detail[1];label=label.slice(0,detail.index);}}
   if(/高千穗/.test(label)&&!label.includes("離開")){
@@ -195,8 +167,111 @@ function eventRow(e,d){
   }
   if(!url){const point=[["南藏院","南蔵院 福岡県篠栗町"],["金鱗湖","由布院 金鱗湖"],["熊本城","熊本城 熊本市"],["花卉村","Yufuin Floral Village"],["出發門司港","門司港駅"],["前往高千穗","高千穂峡"]].find(x=>label.includes(x[0]));if(point)url=mapUrl(point[1]);}
   const state = e.status || relatedStatus || "tentative";
-  return '<article class="event" data-status="'+esc(state)+'"><time>'+esc(when)+'</time><div>'+statusBadge(state)+'<h3>' +esc(label)+'</h3>'+(note?'<p>'+esc(note)+'</p>':'')+(url||extra?'<div class="actions">'+link(url,action,"pin")+extra+'</div>':'')+transport+'</div></article>';
+  return '<article class="event" data-status="'+esc(state)+'"><time>'+esc(when)+'</time><div>'+statusBadge(state)+'<h3>' +esc(label)+'</h3>'+(note?'<p>'+esc(note)+'</p>':'')+(url||extra?'<div class="actions">'+link(url,action,"pin")+extra+'</div>':'')+'</div></article>';
 }
+
+const knownPlaces = {
+  "sNrJFttHURREFUAi7": "The Full Full Hakata",
+  "anDBqyG2LAuoNGjT9": "肉屋肉一 博多店",
+  "jDe2V1yAuCxdHtCK6": "33.5867236,130.3999928",
+  "2vNFZRYWKvokcvKG6": "肉の山翔 福岡",
+  "g1un5cT76bD7MKdZ7": "Kuromatsu Daimyo 福岡",
+  "W5sBzfTv2KhHsHTj6": "黒毛和牛 博多牛まぶし 武蔵",
+  "adAWTwbUizdjkzmP8": "博多もつ鍋おおやま 本店",
+  "nJZQoXr71vcTDdK37": "焼肉ホルモンくたみや 神水店",
+  "3DfUaSRWR7FZxkNM6": "由布釜飯 心 金鱗湖本店",
+  "9MqkAemc8SYm7ENZ9": "寿司酒場みるく 熊本 下通"
+};
+
+function eventPlace(e, day) {
+  const text = e.label;
+  if (e.url) {
+    const known = Object.entries(knownPlaces).find(([key]) => e.url.includes(key));
+    if (known && !(text.includes("ShinShin"))) return {name: text.replace(/[（(].*?[）)]/g, "").trim(), query: known[1]};
+    return {name: text, query: "", map: e.url};
+  }
+  const points = [
+    ["南藏院", "南藏院", "南蔵院 福岡県篠栗町"],
+    ["金鱗湖", "金鱗湖", "金鱗湖 由布市"],
+    ["花卉村", "湯布院花卉村", "Yufuin Floral Village"],
+    ["熊本城", "熊本城", "熊本城"],
+    ["高千穗峽划船", "高千穗峽", "高千穂峡貸しボート"],
+    ["前往高千穗", "高千穗峽", "高千穂峡貸しボート"],
+    ["出發門司港", "門司港", "門司港駅"],
+    ["到福岡", "福岡機場", "福岡空港"],
+    ["熊本起飛", "熊本機場", "熊本空港"]
+  ];
+  const point = points.find(([part]) => text.includes(part));
+  if (point) return {name: point[1], query: point[2]};
+  const rent = trip.info.find(i => i.kind === "取車" && i.start === day.date);
+  const returned = trip.info.find(i => i.kind === "還車" && i.start === day.date);
+  if (/租車|取車/.test(text) && rent) return {name: "博多站南取車門市", query: rent.place};
+  if (/還車/.test(text) && returned) return {name: "熊本站前還車門市", query: returned.place};
+  return {name: text, query: ""};
+}
+
+function routeBefore(day, e, index, start) {
+  const text = e.label;
+  if (/到台灣|前退房|可入住|前離開/.test(text) || (day.date === trip.days[0].date && /起飛/.test(text))) return "";
+  const earlier = day.events.slice(0, index);
+  const previous = [...earlier].reverse().find(item =>
+    !/前退房|可入住|前離開/.test(item.label) || /租車|取車/.test(item.label)
+  ) || null;
+  if (previous && /起飛/.test(previous.label)) return "";
+  const origin = previous ? eventPlace(previous, day) : start;
+  const destination = eventPlace(e, day);
+  if (!origin) return "";
+  const guide = day.date === "2027-01-11" && previous?.url?.includes("W5sBzfTv2KhHsHTj6") && text.includes("南藏院");
+  const airportToBread = day.date === "2027-01-09" && previous?.label.includes("到福岡") && e.url?.includes("sNrJFttHURREFUAi7");
+  const back = day.date === "2027-01-11" && previous?.label.includes("南藏院") && e.url?.includes("adAWTwbUizdjkzmP8");
+  const same = origin.query && origin.query === destination.query;
+  const rental = (day.date > "2027-01-12" && day.date < "2027-01-14") ||
+    (day.date === "2027-01-12" && e.time > "10:30") ||
+    (day.date === "2027-01-14" && e.time <= "19:00");
+  const driveToGorge = day.date === "2027-01-14" && /出發前往高千穗/.test(text);
+  const walkToLake = day.date === "2027-01-13" && !previous && /金鱗湖/.test(text);
+  const duration = guide ? "JR 車程約 20 分鐘" : driveToGorge ? "車程約 2.5 小時" :
+    walkToLake ? "步行約 3 分鐘" : same ? "同一地點" : "時間待查詢";
+  const mode = walkToLake ? "walking" : rental ? "driving" : "transit";
+  const route = origin.query && destination.query && !same
+    ? "https://www.google.com/maps/dir/?api=1&origin=" + encodeURIComponent(origin.query) +
+      "&destination=" + encodeURIComponent(destination.query) + "&travelmode=" + mode : "";
+  let details = "";
+  if (driveToGorge) details = '<p>依行程表估計車程約 2.5 小時，停車與路況另計。</p>';
+  else if (walkToLake) details = '<p>住宿資訊標示步行至金鱗湖約 3 分鐘。</p>';
+  else if (airportToBread) details = '<p>福岡機場站 → 地下鐵空港線 → 祇園站 → 步行至麵包店。</p><p>班次與全程時間請查詢地圖。</p>';
+  else if (guide) details = '<p>步行至博多站 · JR 福北豐線（篠栗線）</p><p>博多站 → 城戶南藏院前站 → 步行約 3 分鐘</p><p>快速車程約 20 分鐘，班次與停靠站待確認。</p>';
+  else if (back) details = '<p>步行至城戶南藏院前站 · JR 福北豐線（篠栗線）</p><p>城戶南藏院前站 → 博多站 → 轉乘或步行至晚餐</p>';
+  else if (same) details = '<p>兩項安排在同一地點。</p>';
+  else details = '<p>' + (rental ? "自駕路線可查地圖，實際路況待確認。" : "交通方式、上下站與時間待確認。") + '</p>';
+  return '<details class="leg"><summary><span class="leg-mode">' + (walkToLake ? "步行" : airportToBread ? "地下鐵・步行" : guide || back ? "JR・步行" : same ? "同地點" : rental ? "自駕參考" : "交通待確認") +
+    '</span><span class="leg-duration">' + duration + '</span><span class="leg-points">' + esc(origin.name) + ' → ' + esc(destination.name) +
+    '</span></summary><div class="leg-body">' + details +
+    (route ? link(route, "開啟 Google 地圖路線") : '<p>地點或分店待確認後提供完整路線。</p>' + (destination.map ? link(destination.map, "查看目的地") : "")) + '</div></details>';
+}
+
+function departure(day) {
+  if (day.date === trip.days[0].date) return {html: '<p class="departure-note">抵達日 · 從福岡機場開始日本行程</p>', start: null};
+  const stay = trip.info.find(i => i.kind === "住宿" && i.start < day.date && day.date <= i.end);
+  if (!stay) return {html: '<p class="departure-note">出發住宿待確認</p>', start: null};
+  const first = day.events[0];
+  const explicit = first && /出發/.test(first.label) ? first.time : null;
+  const early = first && first.time < "09:00" && !explicit;
+  const time = explicit || (early ? "" : "09:00");
+  const detail = early ? '已有 ' + esc(first.time) + ' 行程，出發時間待確認' : (explicit ? '出發時間' : '預計出發') + ' ' + esc(time);
+  return {html:'<div class="departure"><b>' + detail + '</b><span>' + esc(stay.name) + '</span>' +
+    link(mapUrl(stay.place), "住宿地圖", "pin") + '</div>',
+    start: {name: stay.area + "住宿", query: stay.place}};
+}
+
+function timeline(day) {
+  const {html, start} = departure(day);
+  return html + '<div class="timeline">' + (day.events.map((e, index) =>
+    '<div class="timeline-entry" data-status="' + esc(e.status || "tentative") + '">' +
+    routeBefore(day, e, index, start) + eventRow(e, day) + '</div>'
+  ).join("") || '<p>這一天的活動尚未排定。</p>') + '</div>';
+}
+
 function daily(d){
   const idx=trip.days.indexOf(d);
   const stay=trip.info.find(i=>i.kind==="住宿"&&i.start<=d.date&&d.date<i.end);
@@ -208,7 +283,7 @@ function daily(d){
   const route=[...(new Set([d.title, d.sleep].filter(Boolean)))].join(" → ");
   const heading=idx===0&&d.title==="福岡"?"抵達福岡":idx===8&&d.title==="熊本"?"熊本出發":idx===5&&d.title==="由布院＋高千穗峽"?"由布院 → 高千穗 → 熊本":route;
   const stayText=stay?'<p class="meta">'+esc(stay.area)+' '+statusBadge(stay.status)+'</p><h3>'+esc(stay.name)+'</h3><p>'+short(stay.start)+' 至 '+short(stay.end)+'<br>入住 '+esc(stay.at)+' 起 · 退房 '+esc(stay.until)+' 前</p>'+publicAction(stay):'<h3>回程日</h3><a class="action" href="#info/flight">查看航班 '+icon("out")+'</a>';
-  return (idx===0?cover():"")+'<div class="day-toolbar"><h2>每日行程</h2><span>2027 年 1 月</span></div>'+dates(d.date)+'<section class="day-layout"><div><div class="day-heading"><div class="day-num">DAY '+String(idx+1).padStart(2,"0")+'</div><div><h2>'+esc(heading)+'</h2><p>'+short(d.date)+'（'+weekday(d.date)+'）'+(stay?' · 今晚住'+esc(stay.area):' · 返回台灣')+'</p></div><button id="share" aria-label="分享這一天的連結" title="分享這一天">'+icon("share")+'</button></div>'+(deadlines.length?'<div class="deadline">'+icon("clock")+'<div><b>當天時限</b><p>'+deadlines.join("　／　")+'</p></div></div>':'')+statusFilter()+'<p id="filter-empty" class="filter-empty" hidden>當天沒有符合這個狀態的行程。</p><div class="timeline">'+(d.events.map(e=>eventRow(e,d)).join("")||'<p>這一天的活動尚未排定。</p>')+'</div></div><aside class="daily-aside"><section><h2>'+icon("bed")+(stay?"今晚住宿":"返程資訊")+'</h2>'+stayText+'</section><section class="trip-route"><h2>'+icon("area")+'全程路線</h2>'+regions.map(r=>'<a href="#area/'+r+'"><i></i>'+r+'<small>'+names[r]+'</small></a>').join("")+'</section></aside></section>';
+  return (idx===0?cover():"")+'<div class="day-toolbar"><h2>每日行程</h2><span>2027 年 1 月</span></div>'+dates(d.date)+'<section class="day-layout"><div><div class="day-heading"><div class="day-num">DAY '+String(idx+1).padStart(2,"0")+'</div><div><h2>'+esc(heading)+'</h2><p>'+short(d.date)+'（'+weekday(d.date)+'）'+(stay?' · 今晚住'+esc(stay.area):' · 返回台灣')+'</p></div><button id="share" aria-label="分享這一天的連結" title="分享這一天">'+icon("share")+'</button></div>'+(deadlines.length?'<div class="deadline">'+icon("clock")+'<div><b>當天時限</b><p>'+deadlines.join("　／　")+'</p></div></div>':'')+statusFilter()+'<p id="filter-empty" class="filter-empty" hidden>當天沒有符合這個狀態的行程。</p>'+timeline(d)+'</div><aside class="daily-aside"><section><h2>'+icon("bed")+(stay?"今晚住宿":"返程資訊")+'</h2>'+stayText+'</section><section class="trip-route"><h2>'+icon("area")+'全程路線</h2>'+regions.map(r=>'<a href="#area/'+r+'"><i></i>'+r+'<small>'+names[r]+'</small></a>').join("")+'</section></aside></section>';
 }
 function render(){
   const [modeRaw,arg]=location.hash.slice(1).split("/").map(s=>{try{return decodeURIComponent(s)}catch{return ""}});
@@ -219,9 +294,9 @@ function render(){
     const active=page.querySelector('.days [aria-current]');active.parentElement.scrollLeft=active.offsetLeft-active.parentElement.offsetLeft-active.parentElement.clientWidth/2+active.clientWidth/2;
     const selector = page.querySelector("#status-filter");
     selector.addEventListener("change", () => {
-      const events = [...page.querySelectorAll(".timeline .event")];
+      const events = [...page.querySelectorAll(".timeline .timeline-entry")];
       for (const item of events) {
-        item.hidden = Boolean(selector.value && item.dataset.status !== selector.value);
+        item.hidden = Boolean(selector.value && item.querySelector(".event")?.dataset.status !== selector.value);
       }
       page.querySelector("#filter-empty").hidden = !selector.value || events.some(item => !item.hidden);
     });
