@@ -40,11 +40,11 @@ const transportSources = {
   takachiho: ["高千穗交通", "https://takachiho-kanko.info/access/"],
   tram: ["熊本市電路線圖", "https://www.city.kumamoto.jp/kiji00345462/3_45462_441314_up_4wkjh7x0.pdf"],
   airportBus: ["機場巴士時刻", "https://www.sankobus.jp/bus/ap-limousine/"],
+  nishitetsu: ["西鐵巴士時刻", "https://jik.nishitetsu.jp/"],
 };
 
 const toShinShin = {
-  mode:"walking", time:"抓 15–25 分",
-  steps:[["步行", "如果略過酒吧，從炸豬排店直接走到 ShinShin 天神本店"]],
+  mode:"walking", time:"約 10–15 分",
 };
 
 const transportByPair = {
@@ -58,8 +58,8 @@ const transportByPair = {
     sources:["airportShuttle", "fukuokaSubway"],
     note:"從國際線抵達大廳起算，入境與提領行李另計。",
   },
-  "bread:nikuichi": {mode:"walking", time:"抓 15–25 分"},
-  "nikuichi:hakataStay": {mode:"walking", time:"抓 15–25 分"},
+  "bread:nikuichi": {mode:"walking", time:"約 18–22 分"},
+  "nikuichi:hakataStay": {mode:"walking", time:"約 16–20 分"},
   "hakataStay:ikura": {
     mode:"transit", time:"抓 30–45 分",
     steps:[["步行", "住宿 → 博多站"],["地鐵空港線", "博多站上車 → 天神站下車"],["步行", "天神站 → 歐姆蛋漢堡排店"]],
@@ -84,7 +84,11 @@ const transportByPair = {
     steps:[["步行", "南藏院 → 城戶南藏院前站，約 3 分"],["JR 福北豐線・篠栗線", "城戶南藏院前站上車 → 博多站下車"],["步行", "博多站 → 牛腸鍋大山本店，約 20 分"]],
     sources:["jrReturn", "motu"],
   },
-  "ooyama:hakataStay": {mode:"walking", time:"抓 20–30 分"},
+  "ooyama:hakataStay": {
+    mode:"walking", time:"約 22–25 分",
+    note:"西鐵巴士可從呉服町搭到東光二丁目，連同步行與候車估 25–35 分。",
+    sources:["nishitetsu"],
+  },
   "hakataStay:pickup": {mode:"driving", title:"計程車", time:"抓 10–20 分", steps:[["計程車", "博多住宿地址上車 → Nissan 博多站南店下車"]], note:"預留退房、行李及取車手續時間。"},
   "pickup:mojiko": {mode:"driving", time:"抓 1 小時 15 分–1 小時 40 分", steps:[["自駕", "Nissan 博多站南店 → 福岡都市高速、九州自動車道 → 門司港懷舊區"]], note:"停車另計。"},
   "mojiko:yufuStay": {mode:"driving", time:"抓 2–2.5 小時", steps:[["自駕", "門司港懷舊區 → 高速公路 → 由布院住宿地址"]], sources:["mojikoDrive"]},
@@ -100,8 +104,12 @@ const transportByPair = {
     steps:[["步行", "新町住宿 → 新町電停"],["熊本市電 B 系統", "新町電停上車 → 熊本城・市役所前電停下車"],["步行", "電停 → 熊本城入園口"]],
     sources:["tram"],
   },
-  "castle:sushi": {mode:"walking", time:"抓 15–25 分"},
-  "sushi:kumamotoStay": {mode:"walking", time:"抓 20–30 分"},
+  "castle:sushi": {mode:"walking", time:"約 15–20 分", note:"從熊本城南口一帶步行到下通的壽司酒場みるく。"},
+  "sushi:kumamotoStay": {
+    mode:"walking", time:"約 24–28 分",
+    note:"熊本市電 B 系統可從通町筋搭到新町，連同兩端步行與候車估 25–35 分。",
+    sources:["tram"],
+  },
   "kumamotoStay:kutamiya": {
     mode:"transit", time:"抓 45–60 分",
     steps:[["步行", "新町住宿 → 新町電停"],["熊本市電 B 系統", "新町電停上車 → 神水交差點電停下車，搭停靠該站的列車"],["步行", "神水交差點電停 → くたみや神水店"]],

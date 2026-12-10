@@ -204,7 +204,7 @@ function timeline(day) {
       const recipe = transportByPair[origin?.id + ":" + destination.id];
       let alternate = "";
       if (origin?.id === "bar" && destination.id === "shinshin" && previousLocation?.id === "kuromatsu") {
-        alternate = '<p class="leg-note">若略過酒吧，從炸豬排店步行約 15–25 分。</p>' +
+        alternate = '<p class="leg-note">若略過酒吧，從炸豬排店步行' + esc(toShinShin.time) + '。</p>' +
           link(routeLink(previousLocation, destination, "walking"), "炸豬排店 → ShinShin", "pin");
       }
       route = routeCard(origin, destination, recipe, alternate);
