@@ -74,3 +74,13 @@ header{border-bottom:1px solid var(--line)}.header-inner{height:67px;display:fle
   .leg {margin-left:0}
   .leg .action {min-height:44px}
 }
+
+.airport-shortcut {
+  display:inline-flex;
+  margin-top:12px;
+  padding:4px 12px;
+  min-height:44px;
+  background:#e8eee9;
+  border:1px solid #b3c5b8;
+}
+.timeline .leg {scroll-margin-top:16px}
