@@ -36,3 +36,9 @@ header{border-bottom:1px solid var(--line)}.header-inner{height:67px;display:fle
 .catalog-index strong{font:700 20px Georgia,serif;color:var(--red);margin-left:5px}
 .catalog-index small{color:var(--muted)}
 @media(max-width:720px){.catalog{grid-template-columns:1fr;gap:24px}.catalog-heading h2{font-size:22px}#bottomnav a{font-size:11px}}
+
+.pending-places {margin:36px 0 12px;border-top:2px solid var(--forest)}
+.pending-places h2 {font:700 24px var(--serif);margin:16px 0 3px}
+.pending-places p {color:var(--muted);font-size:14px;margin:0 0 10px}
+.pending-places ul {list-style:none;margin:0;padding:0}
+.pending-places li {display:flex;align-items:center;justify-content:space-between;gap:16px;border-top:1px solid var(--line);padding:4px 0}

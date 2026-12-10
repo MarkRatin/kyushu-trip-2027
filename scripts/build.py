@@ -167,7 +167,7 @@ def info_rows(ws):
 def build(stream):
     book = load_workbook(stream, data_only=True)
     grid = book["工作表1"]
-    return dict(days=itinerary(grid), info=info_rows(book["旅遊資訊"]), ideas=[public_text(grid["L1"].value)] if grid["L1"].value else [])
+    return dict(days=itinerary(grid), info=info_rows(book["旅遊資訊"]), ideas=[public_text(grid.cell(row, 12).value) for row in range(1, 21) if grid.cell(row, 12).value])
 
 
 if __name__ == "__main__":

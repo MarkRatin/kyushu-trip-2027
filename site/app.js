@@ -79,7 +79,16 @@ function regionPage(region){
     if(!ev.length&&!bookings.length)continue;
     rows+='<section class="region-day"><h3><a href="'+dateHash(d.date)+'">'+short(d.date)+' <small>週'+weekday(d.date)+'</small>'+icon("out")+'</a></h3><div>'+ev.map(e=>eventRow(e,d)).join("")+bookings.map(i=>'<p class="region-extra">'+statusBadge(i.status)+esc(i.kind)+' · '+esc(i.name)+' '+publicAction(i)+'</p>').join("")+'</div></section>';
   }
-  return '<section class="subhead"><h1>地區探索</h1><p>從目的地找餐廳、景點與在地交通。</p></section><nav class="filters" aria-label="選擇地區">'+regions.map(r=>'<a href="#area/'+r+'" '+(r===active?'aria-current="page"':'')+'>'+r+'</a>').join("")+'</nav><div class="region-title"><h2>'+active+'</h2><span>'+names[active]+'</span></div>'+rows+(trip.ideas.length?'<aside class="ideas"><b>暫排</b> '+trip.ideas.map(esc).join("、")+' · 尚未排定日期</aside>':"");
+  return '<section class="subhead"><h1>地區探索</h1><p>從目的地找餐廳、景點與在地交通。</p></section><nav class="filters" aria-label="選擇地區">'+regions.map(r=>'<a href="#area/'+r+'" '+(r===active?'aria-current="page"':'')+'>'+r+'</a>').join("")+'</nav><div class="region-title"><h2>'+active+'</h2><span>'+names[active]+'</span></div>'+rows+(active==="福岡" ? ideaSection() : "");
+}
+
+function ideaSection() {
+  if (!trip.ideas.length) return "";
+  const items = trip.ideas.map(name =>
+    '<li><span>' + esc(name) + '</span>' +
+    link(mapUrl(name), "地圖", "pin") + '</li>'
+  ).join("");
+  return '<section class="pending-places"><h2>待排日期</h2><p>想去的地點，日期和時間待討論。</p><ul>' + items + '</ul></section>';
 }
 
 const categoryRules = [
@@ -124,7 +133,7 @@ function explorePage() {
     '<strong>' + items.length + '</strong><small>' + (name === "景點" ? "個" : "筆") + '</small></a>'
   ).join("");
   return '<section class="subhead"><h1>吃喝與景點</h1><p>行程表中安排的地點，含暫排行程。數量依行程筆數計算。</p></section>' +
-    '<nav class="catalog-index" aria-label="類別快速查詢">' + index + '</nav><div class="catalog">' + (sections || '<p>還沒有可分類的地點。</p>') + '</div>' +
+    '<nav class="catalog-index" aria-label="類別快速查詢">' + index + '</nav><div class="catalog">' + (sections || '<p>還沒有可分類的地點。</p>') + '</div>' + ideaSection() +
     (unknown.length ? '<p class="catalog-note">另有 ' + unknown.length + ' 筆地點待分類，可在行程表補上分類。</p>' : '');
 }
 
