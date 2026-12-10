@@ -101,7 +101,7 @@ const categoryRules = [
   ["麵包", /麵包|パン/],
   ["釜飯", /釜飯/],
   ["肉料理", /黒毛和牛|肉の山翔|肉屋肉一/],
-  ["景點", /金鱗湖|花卉村|熊本城|高千穗峽划船/],
+  ["景點", /金鱗湖|花卉村|熊本城|高千穗峽划船|南藏院/],
   ["酒吧", /酒吧|bar/i]
 ];
 
@@ -141,6 +141,7 @@ function eventRow(e,d){
   let label=e.label, note=e.note, url=e.url, action="地圖";
   let relatedStatus;
   let extra="";
+  let transport="";
   let when=e.time;
   const dayInfo=trip.info.filter(i=>i.start===d.date);
   const car=dayInfo.find(i=>i.kind===(label.includes("還車")?"還車":"取車"));
@@ -155,14 +156,28 @@ function eventRow(e,d){
     const flight=dayInfo.find(i=>i.kind==="航班");
     if(flight){relatedStatus=flight.status;when=(/起飛/.test(label)?flight.at:flight.until)||when;note=flight.name+" · "+flight.area;label=label.replace(/^\s*\d{1,2}:\d{2}\s*/,"");label+=/到台灣/.test(label)||(/起飛/.test(label)&&flight.area.startsWith("台北"))?"（台灣時間）":"（日本時間）";}
   }
+  if (label.includes("南藏院")) {
+    label = "南藏院";
+    note = "建議 " + when + " 從博多站出發，參觀及車次時間待確認。";
+    url = mapUrl("南蔵院 福岡県篠栗町");
+    transport = '<section class="transport" aria-label="南藏院交通方式">' +
+      '<h4>交通方式 · JR 與步行</h4>' +
+      '<p><b>去程</b> 博多站 → JR 福北豐線（篠栗線）→ 城戶南藏院前站 → 步行約 3 分鐘到南藏院</p>' +
+      '<p><b>回程</b> 南藏院 → 步行至城戶南藏院前站 → JR 福北豐線（篠栗線）→ 博多站</p>' +
+      '<p>官方資訊列博多至城戶南藏院前快速列車約 20 分鐘。班次與停靠站請於出發前確認。</p>' +
+      '<div class="actions">' +
+      link("https://www.google.com/maps/dir/?api=1&origin=" + encodeURIComponent("博多駅") + "&destination=" + encodeURIComponent("城戸南蔵院前駅") + "&travelmode=transit", "去程路線") +
+      link("https://www.google.com/maps/dir/?api=1&origin=" + encodeURIComponent("城戸南蔵院前駅") + "&destination=" + encodeURIComponent("博多駅") + "&travelmode=transit", "回程路線") +
+      link("https://nanzoin.net/access/", "官方交通資訊") + '</div></section>';
+  }
   if(/釜飯|花卉村|前往高千穗/.test(label)){const detail=label.match(/[（(](.*)[)）]/);if(detail){note=detail[1];label=label.slice(0,detail.index);}}
   if(/高千穗/.test(label)&&!label.includes("離開")){
     const act=dayInfo.find(i=>i.kind==="活動");
     if(act)extra=link(act.url,"划船資訊");
   }
-  if(!url){const point=[["金鱗湖","由布院 金鱗湖"],["熊本城","熊本城 熊本市"],["花卉村","Yufuin Floral Village"],["出發門司港","門司港駅"],["前往高千穗","高千穂峡"]].find(x=>label.includes(x[0]));if(point)url=mapUrl(point[1]);}
+  if(!url){const point=[["南藏院","南蔵院 福岡県篠栗町"],["金鱗湖","由布院 金鱗湖"],["熊本城","熊本城 熊本市"],["花卉村","Yufuin Floral Village"],["出發門司港","門司港駅"],["前往高千穗","高千穂峡"]].find(x=>label.includes(x[0]));if(point)url=mapUrl(point[1]);}
   const state = e.status || relatedStatus || "tentative";
-  return '<article class="event" data-status="'+esc(state)+'"><time>'+esc(when)+'</time><div>'+statusBadge(state)+'<h3>' +esc(label)+'</h3>'+(note?'<p>'+esc(note)+'</p>':'')+(url||extra?'<div class="actions">'+link(url,action,"pin")+extra+'</div>':'')+'</div></article>';
+  return '<article class="event" data-status="'+esc(state)+'"><time>'+esc(when)+'</time><div>'+statusBadge(state)+'<h3>' +esc(label)+'</h3>'+(note?'<p>'+esc(note)+'</p>':'')+(url||extra?'<div class="actions">'+link(url,action,"pin")+extra+'</div>':'')+transport+'</div></article>';
 }
 function daily(d){
   const idx=trip.days.indexOf(d);

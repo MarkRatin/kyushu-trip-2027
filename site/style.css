@@ -42,3 +42,9 @@ header{border-bottom:1px solid var(--line)}.header-inner{height:67px;display:fle
 .pending-places p {color:var(--muted);font-size:14px;margin:0 0 10px}
 .pending-places ul {list-style:none;margin:0;padding:0}
 .pending-places li {display:flex;align-items:center;justify-content:space-between;gap:16px;border-top:1px solid var(--line);padding:4px 0}
+
+.transport {margin-top:12px;padding:13px 15px;background:#ecf0e8}
+.transport h4 {margin:0 0 6px;font-size:14px;color:var(--forest)}
+.transport p {margin:5px 0;color:var(--ink);line-height:1.6}
+.transport p:last-of-type {color:var(--muted);font-size:13px}
+.transport b {margin-right:7px}
