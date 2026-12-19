@@ -180,13 +180,13 @@ function routeCard(origin, destination, recipe, alternate = "") {
     const [label, url] = transportSources[key];
     return link(url, label);
   }).join("");
-  return '<section class="leg" aria-label="' + esc(origin.name + " 到 " + destination.name) + '">' +
-    '<div class="leg-heading"><strong>' + esc(heading) + '</strong>' +
+  return '<section class="leg" data-mode="' + (mode || "unknown") + '" aria-label="' + esc(origin.name + " 到 " + destination.name) + '">' +
+    '<div class="leg-heading">' + icon(mode || "route") + '<strong>' + esc(heading) + '</strong>' +
     (recipe?.time ? '<span class="leg-duration">' + esc(recipe.time) + '</span>' : '') + '</div>' +
     '<p class="leg-points">' + esc(origin.name) + ' → ' + esc(destination.name) + '</p>' +
     (steps.length ? '<ol class="leg-steps">' + steps.map(([line, detail]) =>
       '<li><strong>' + esc(line) + '</strong><span>' + esc(detail) + '</span></li>'
     ).join("") + '</ol>' : '') +
     (note ? '<p class="leg-note">' + esc(note) + '</p>' : '') + alternate +
-    '<div class="leg-links">' + link(map, "地圖路線", "pin") + sources + '</div></section>';
+    '<div class="leg-links">' + link(map, "地圖路線", "route") + sources + '</div></section>';
 }

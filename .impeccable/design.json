@@ -1,0 +1,234 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-19T07:47:20.385Z",
+  "title": "Design System: 九州旅途手冊",
+  "extensions": {
+    "colorMeta": {
+      "ink": {
+        "role": "primary",
+        "canonical": "#172f50",
+        "displayName": "深藍墨",
+        "tonalRamp": [
+          "oklch(15% 0.0334 257)",
+          "oklch(25% 0.0521 257)",
+          "oklch(35% 0.0656 257)",
+          "oklch(45% 0.0727 257)",
+          "oklch(58% 0.0713 257)",
+          "oklch(70% 0.0596 257)",
+          "oklch(83% 0.0375 257)",
+          "oklch(95% 0.0115 257)"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "canonical": "#fffefa",
+        "displayName": "暖白紙",
+        "tonalRamp": [
+          "oklch(15% 0.0024 95)",
+          "oklch(25% 0.0037 95)",
+          "oklch(35% 0.0046 95)",
+          "oklch(45% 0.0051 95)",
+          "oklch(58% 0.0050 95)",
+          "oklch(70% 0.0042 95)",
+          "oklch(83% 0.0027 95)",
+          "oklch(95% 0.0008 95)"
+        ]
+      },
+      "blue": {
+        "role": "secondary",
+        "canonical": "#204e80",
+        "displayName": "連結藍",
+        "tonalRamp": [
+          "oklch(15% 0.0465 253)",
+          "oklch(25% 0.0724 253)",
+          "oklch(35% 0.0912 253)",
+          "oklch(45% 0.1011 253)",
+          "oklch(58% 0.0991 253)",
+          "oklch(70% 0.0828 253)",
+          "oklch(83% 0.0521 253)",
+          "oklch(95% 0.0160 253)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "canonical": "#536179",
+        "displayName": "灰藍",
+        "tonalRamp": [
+          "oklch(15% 0.0201 261)",
+          "oklch(25% 0.0312 261)",
+          "oklch(35% 0.0394 261)",
+          "oklch(45% 0.0436 261)",
+          "oklch(58% 0.0428 261)",
+          "oklch(70% 0.0357 261)",
+          "oklch(83% 0.0225 261)",
+          "oklch(95% 0.0069 261)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "canonical": "#d7dce0",
+        "displayName": "分隔灰",
+        "tonalRamp": [
+          "oklch(15% 0.0034 242)",
+          "oklch(25% 0.0053 242)",
+          "oklch(35% 0.0067 242)",
+          "oklch(45% 0.0075 242)",
+          "oklch(58% 0.0073 242)",
+          "oklch(70% 0.0061 242)",
+          "oklch(83% 0.0038 242)",
+          "oklch(95% 0.0012 242)"
+        ]
+      },
+      "accent": {
+        "role": "tertiary",
+        "canonical": "#b53322",
+        "displayName": "印章朱紅",
+        "tonalRamp": [
+          "oklch(15% 0.0792 31)",
+          "oklch(25% 0.1233 31)",
+          "oklch(35% 0.1554 31)",
+          "oklch(45% 0.1722 31)",
+          "oklch(58% 0.1689 31)",
+          "oklch(70% 0.1411 31)",
+          "oklch(83% 0.0888 31)",
+          "oklch(95% 0.0273 31)"
+        ]
+      },
+      "mist": {
+        "role": "neutral",
+        "canonical": "#eff4f8",
+        "displayName": "霧藍",
+        "tonalRamp": [
+          "oklch(15% 0.0033 242)",
+          "oklch(25% 0.0052 242)",
+          "oklch(35% 0.0065 242)",
+          "oklch(45% 0.0073 242)",
+          "oklch(58% 0.0071 242)",
+          "oklch(70% 0.0059 242)",
+          "oklch(83% 0.0037 242)",
+          "oklch(95% 0.0011 242)"
+        ]
+      },
+      "focus": {
+        "role": "secondary",
+        "canonical": "#006bc0",
+        "displayName": "焦點藍",
+        "tonalRamp": [
+          "oklch(15% 0.0713 252)",
+          "oklch(25% 0.1111 252)",
+          "oklch(35% 0.1400 252)",
+          "oklch(45% 0.1552 252)",
+          "oklch(58% 0.1522 252)",
+          "oklch(70% 0.1271 252)",
+          "oklch(83% 0.0800 252)",
+          "oklch(95% 0.0246 252)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "總覽標題",
+        "purpose": "總覽標題"
+      },
+      "date": {
+        "displayName": "日期",
+        "purpose": "日期"
+      },
+      "title": {
+        "displayName": "當日主題",
+        "purpose": "當日主題"
+      },
+      "body": {
+        "displayName": "行程正文",
+        "purpose": "行程正文"
+      },
+      "label": {
+        "displayName": "住宿與星期",
+        "purpose": "住宿與星期"
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "seal",
+        "value": "transform .2s cubic-bezier(.2,.8,.2,1)",
+        "purpose": "風景印回正"
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "max-1070",
+        "value": "1070px"
+      },
+      {
+        "name": "max-800",
+        "value": "800px"
+      },
+      {
+        "name": "max-620",
+        "value": "620px"
+      },
+      {
+        "name": "max-355",
+        "value": "355px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "日期列",
+      "kind": "nav",
+      "description": "點整列開啟當天行程。",
+      "refersTo": "overview-day",
+      "html": "<a class=\"ds-overview-day\" href=\"#day\"><time>1/9</time> 福岡</a>",
+      "css": ".ds-overview-day{font:1rem/1.55 \"PingFang TC\",\"Noto Sans TC\",\"Microsoft JhengHei\",system-ui,sans-serif;color:#172f50;display:flex;gap:1rem;align-items:center;min-height:3.5rem;padding:.6rem .65rem;border-bottom:1px solid #d7dce0;text-decoration:none;font-size:1.0625rem;font-weight:650}.ds-overview-day:focus-visible{outline:3px solid #006bc0;outline-offset:3px}.ds-overview-day time{font-size:1.3125rem;font-weight:730}.ds-overview-day:is(:hover,:focus-visible){background:#fff2e9;color:#b53322}.ds-overview-day:active{background:#ffe1d2}"
+    },
+    {
+      "name": "所選日期",
+      "kind": "nav",
+      "description": "以深藍底白字標出當天。",
+      "refersTo": "day-current",
+      "html": "<a class=\"ds-day-current\" href=\"#day\" aria-current=\"date\">1/9</a>",
+      "css": ".ds-day-current{font:1rem/1.55 \"PingFang TC\",\"Noto Sans TC\",\"Microsoft JhengHei\",system-ui,sans-serif;color:#172f50;display:grid;place-items:center;min-height:61px;padding:.4rem 0;text-decoration:none;background:#172f50;color:white}.ds-day-current:focus-visible{outline:3px solid #006bc0;outline-offset:3px}.ds-day-current:hover,.ds-day-current:active{background:#172f50}.ds-day-current:focus-visible{outline-color:#cf663a;outline-offset:-4px}"
+    },
+    {
+      "name": "導航連結",
+      "kind": "button",
+      "description": "藍字連結在游標移入時轉朱紅並加底線。",
+      "refersTo": "action",
+      "html": "<a class=\"ds-action\" href=\"#map\">開啟地圖</a>",
+      "css": ".ds-action{font:1rem/1.55 \"PingFang TC\",\"Noto Sans TC\",\"Microsoft JhengHei\",system-ui,sans-serif;color:#172f50;display:inline-flex;align-items:center;min-height:40px;color:#204e80;font-size:.9rem;font-weight:650;text-decoration:none}.ds-action:focus-visible{outline:3px solid #006bc0;outline-offset:3px}.ds-action:hover,.ds-action:active{color:#b53322;text-decoration:underline}"
+    },
+    {
+      "name": "狀態篩選",
+      "kind": "input",
+      "description": "原生選單保留裝置的操作方式。",
+      "refersTo": "filter",
+      "html": "<select class=\"ds-filter\" aria-label=\"狀態\"><option>全部</option><option>暫排</option></select>",
+      "css": ".ds-filter{font:1rem/1.55 \"PingFang TC\",\"Noto Sans TC\",\"Microsoft JhengHei\",system-ui,sans-serif;color:#172f50;background:#fffefa;border:1px solid #adb9c7;min-height:42px;border-radius:7px;padding:0 .6rem}.ds-filter:focus-visible{outline:3px solid #006bc0;outline-offset:3px}.ds-filter:hover,.ds-filter:active{cursor:pointer}"
+    },
+    {
+      "name": "交通段落",
+      "kind": "card",
+      "description": "淺藍底串起相鄰兩站。",
+      "refersTo": "leg",
+      "html": "<div class=\"ds-leg\">博多站 → 天神站</div>",
+      "css": ".ds-leg{font:1rem/1.55 \"PingFang TC\",\"Noto Sans TC\",\"Microsoft JhengHei\",system-ui,sans-serif;color:#172f50;background:#ecf3fa;border-radius:12px;padding:.9rem 1rem .55rem;font-size:.92rem}.ds-leg:focus-visible{outline:3px solid #006bc0;outline-offset:3px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "九州風景印",
+    "overview": "五枚朱紅風景印以虛線串起地區，旅伴可以從地標認路，也能從日期查行程。\n\n下方的日期表沿用時刻表的讀法。深藍文字對齊時間與地名，淺色底紋提示正在查看的路段。",
+    "keyCharacteristics": [
+      "五站風景印與日期列連動",
+      "等寬數字對齊日期與時間"
+    ],
+    "rules": [],
+    "dos": [
+      "Do 保留整列點選與鍵盤焦點。"
+    ],
+    "donts": [
+      "Don't 只用顏色表示選取狀態。"
+    ]
+  }
+}
