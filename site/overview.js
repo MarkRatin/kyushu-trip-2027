@@ -45,7 +45,9 @@ function stampRoute() {
 function overviewTitle(day) {
   const labels = day.events.map(e => e.label).join(" ");
   const flight = trip.info.find(i => i.kind === "航班" && i.start === day.date);
-  if (flight && /到福岡/.test(labels) && day.sleep === "福岡") return "抵達福岡・博多";
+  if (flight && /到福岡/.test(labels) && day.sleep === "福岡") {
+    return /ALSO MOONSTAR/i.test(labels) ? "博多・藥院逛鞋" : "抵達福岡・博多";
+  }
   if (flight && /到台灣/.test(labels)) return flight.area;
   if (day.title === "天神" && /漢堡排|拉麵/.test(labels)) return "天神美食巡禮";
   if (/南藏院/.test(labels) && day.area === "福岡") return "博多・南藏院";

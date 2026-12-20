@@ -14,6 +14,9 @@ const stopsByMapId = {
 };
 
 const namedStops = [
+  [/博多站寄行李/, "hakataBags", "博多站寄行李", "博多駅 中央改札口"],
+  [/博多站領行李/, "hakataBags", "博多站領行李", "博多駅 中央改札口"],
+  [/ALSO MOONSTAR/i, "moonstar", "ALSO MOONSTAR", "ALSO MOONSTAR 福岡市中央区薬院3丁目11-22"],
   [/到福岡/, "fukAirport", "福岡機場國際線航廈", "福岡空港 国際線ターミナル"],
   [/南藏院/, "nanzoin", "南藏院", "南蔵院 福岡県篠栗町"],
   [/出發門司港/, "mojiko", "門司港懷舊區", "門司港レトロ"],
@@ -31,6 +34,11 @@ const transportModes = {
 };
 
 const transportSources = {
+  hakata: ["博多站資訊", "https://subway.city.fukuoka.lg.jp/eki/stations/hakata.php"],
+  luggage: ["JR 寄物位置", "https://www.jrkyushu.co.jp/train/nimotsu/personal/baggage-storage-service-information.pdf"],
+  yakuin: ["藥院大通站時刻", "https://subway.city.fukuoka.lg.jp/eki/stations/yakuinoo.php"],
+  fullfull: ["麵包店交通", "https://subway.city.fukuoka.lg.jp/odekake/course/spot/details/?id=29"],
+  templeMap: ["南藏院境內圖", "https://nanzoin.net/keidai-map/"],
   airportShuttle: ["福岡機場接駁", "https://www.fukuoka-airport.jp/access/bus2.html?intDom=int"],
   fukuokaSubway: ["福岡市地下鐵", "https://subway.city.fukuoka.lg.jp/eki/stations/gion.php"],
   nanzoin: ["南藏院交通", "https://nanzoin.net/access/"],
@@ -48,6 +56,41 @@ const toShinShin = {
 };
 
 const transportByPair = {
+  "fukAirport:hakataBags": {
+    mode:"transit", time:"約 25–40 分",
+    steps:[
+      ["免費航廈接駁車", "福岡機場國際線 1F → 國內線航廈南側，約 10 分"],
+      ["地鐵空港線", "福岡機場站 → 博多站，約 5 分"],
+      ["步行", "往 JR 博多站 1F 中央驗票口前的寄物櫃檯"],
+    ],
+    note:"從入境大廳起算，通關、領行李和寄物排隊另計。",
+    sources:["airportShuttle","hakata"],
+  },
+  "hakataBags:bread": {
+    mode:"walking", time:"約 12–18 分",
+    note:"從博多口沿博多站前通往運河城方向走。遇雨可從博多站搭七隈線一站到櫛田神社前站，從 7 號出口步行約 2 分。",
+    sources:["fullfull"],
+  },
+  "bread:moonstar": {
+    mode:"transit", time:"約 20–25 分",
+    steps:[
+      ["步行", "麵包店 → 櫛田神社前站 7 號入口，約 2 分"],
+      ["地鐵七隈線", "櫛田神社前站 → 藥院大通站（往橋本）"],
+      ["步行", "藥院大通站 2 號出口 → ALSO MOONSTAR，約 4 分"],
+    ],
+    sources:["yakuin","fullfull"],
+  },
+  "moonstar:hakataBags": {
+    mode:"transit", time:"約 20–25 分",
+    steps:[
+      ["步行", "ALSO MOONSTAR → 藥院大通站 2 號入口，約 4 分"],
+      ["地鐵七隈線", "藥院大通站 → 博多站（往博多），車程約 8 分"],
+      ["步行", "到 JR 博多站 1F 原寄物處領行李"],
+    ],
+    sources:["yakuin","luggage"],
+  },
+  "hakataBags:hakataStay": {mode:"walking", time:"約 12–18 分", note:"領完行李從筑紫口往堅粕住宿走。"},
+  "hakataStay:nikuichi": {mode:"walking", time:"約 16–20 分"},
   "fukAirport:bread": {
     mode:"transit", time:"抓 30–45 分",
     steps:[
@@ -76,12 +119,12 @@ const transportByPair = {
   "hakataStay:musashi": {mode:"walking", time:"抓 15–20 分"},
   "musashi:nanzoin": {
     mode:"transit", time:"抓 30–50 分",
-    steps:[["步行", "武蔵 → 博多站筑紫口，約 2 分"],["JR 福北豐線・篠栗線", "博多站上車 → 城戶南藏院前站下車，快速約 20 分"],["步行", "城戶南藏院前站 → 南藏院，約 3 分"]],
-    sources:["nanzoin"],
+    steps:[["步行", "武蔵 → 博多站筑紫口，約 2 分"],["JR 福北豐線・篠栗線", "博多站上車 → 城戶南藏院前站下車，快速約 20 分"],["步行", "城戶南藏院前站 → 參道入口約 3 分，走到臥佛共約 10 分"]],
+    sources:["nanzoin","templeMap"],
   },
   "nanzoin:ooyama": {
-    mode:"transit", time:"抓 45–65 分",
-    steps:[["步行", "南藏院 → 城戶南藏院前站，約 3 分"],["JR 福北豐線・篠栗線", "城戶南藏院前站上車 → 博多站下車"],["步行", "博多站 → 牛腸鍋大山本店，約 20 分"]],
+    mode:"transit", time:"約 55–75 分",
+    steps:[["步行", "臥佛 → 城戶南藏院前站，約 10 分"],["JR 福北豐線・篠栗線", "城戶南藏院前站上車 → 博多站下車"],["步行", "博多站 → 牛腸鍋大山本店，約 20 分"]],
     sources:["jrReturn", "motu"],
   },
   "ooyama:hakataStay": {
@@ -146,6 +189,7 @@ function eventPlace(event, day) {
   const known = Object.hasOwn(stopsByMapId, mapId) ? stopsByMapId[mapId] : null;
   if (known) return {id: known[0], name, query: known[1]};
   const query = url?.searchParams.get("query");
+  if (query?.includes("ALSO MOONSTAR") && query.includes("薬院3丁目11-22")) return {id:"moonstar", name, query};
   if (query?.includes("ShinShin 天神本店")) return {id:"shinshin", name, query};
   if (url) return {name, query: query || "", map: event.url};
 

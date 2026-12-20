@@ -112,6 +112,8 @@ def itinerary(ws):
             hour = plain(ws.cell(row, 1).value)
             clock = re.search(r"(?<!\d)(\d{1,2}):(\d{2})", label)
             when = f"{int(clock[1]):02}:{clock[2]}" if clock else hour
+            # A time followed by a space overrides the grid hour. Render it only in the time column.
+            label = re.sub(r"^\d{1,2}:\d{2}\s+(?=\S)", "", label)
             place = region_for(label, area)
             if "退房" in label:
                 place = days[-1]["sleep"] if days else area

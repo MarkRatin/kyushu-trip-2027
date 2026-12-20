@@ -107,6 +107,7 @@ const categoryRules = [
   ["漢堡排", /漢堡排|ハンバーグ/],
   ["炸豬排", /炸豬排|とんかつ/],
   ["麵包", /麵包|パン/],
+  ["購物", /ALSO MOONSTAR/i],
   ["釜飯", /釜飯/],
   ["肉料理", /黒毛和牛|肉の山翔|肉屋肉一/],
   ["景點", /金鱗湖|花卉村|熊本城|高千穗峽划船|南藏院/],
@@ -163,9 +164,32 @@ function eventRow(e,d){
     const flight=dayInfo.find(i=>i.kind==="航班");
     if(flight){relatedStatus=flight.status;when=(/起飛/.test(label)?flight.at:flight.until)||when;note=flight.name+" · "+flight.area;label=label.replace(/^\s*\d{1,2}:\d{2}\s*/,"");label+=/到台灣/.test(label)||(/起飛/.test(label)&&flight.area.startsWith("台北"))?"（台灣時間）":"（日本時間）";}
   }
+  if (/博多站[寄領]行李/.test(label)) {
+    url=mapUrl(eventPlace(e,d).query);
+    note=label.includes("寄") ? "JR 博多站 1F 中央驗票口前，10:30–18:30。若當天移位，請到博多口 AMU PLAZA 1F 電梯旁確認。" : "回原寄物處取件，保留領取憑證。";
+    extra=link(transportSources.luggage[1],"寄物位置與費用");
+  }
+  if (label.includes("回博多住宿辦理入住")) {
+    const stay=dayInfo.find(i=>i.kind==="住宿");
+    if(stay?.place) {url=mapUrl(stay.place);action="住宿地址導航";}
+    note="放好行李後再出門吃晚餐。";
+  }
+  if (/ALSO MOONSTAR/i.test(label)) {
+    label="ALSO MOONSTAR・藥院旗艦店";
+    url=url||mapUrl(eventPlace(e,d).query);
+    note="試穿、逛鞋預留約 1 小時。一般營業時間 11:00–19:00，週一公休。";
+    extra=link("https://inuse.jp/also_moonstar/","門市資訊");
+  }
+  if (label.includes("武蔵")) {
+    note="午餐 11:30 開始。從博多站筑紫口步行約 2 分。";
+    extra=link("https://hakata-gyumabushi-musashi.owst.jp/map","營業時間");
+  }
   if (label.includes("南藏院")) {
     label = "南藏院";
-    note = "建議 " + when + " 從博多站出發，抵達時間及班次待確認。";
+    note = "建議 " + when + " 從博多站出發，請先確認列車班次。";
+    if (when==="13:00" && d.events.some(item=>item.time==="17:00" && item.label.includes("牛腸鍋大山"))) {
+      note+="搭快速列車約 13:30 到臥佛，建議 15:30 往車站走，銜接 17:00 晚餐。";
+    }
     url = mapUrl("南蔵院 福岡県篠栗町");
   }
   if (/^出發前往由布院/.test(label) && d.sleep === "由布院") {
@@ -206,7 +230,7 @@ function timeline(day) {
   let previousLocation = null;
   const entries = day.events.map(event => {
     let route = "";
-    if (event.label.includes("可入住")) {
+    if (/可入住|回博多住宿辦理入住/.test(event.label)) {
       route = routeCard(origin, eveningStop, transportByPair[origin?.id + ":" + eveningStop?.id]);
       origin = eveningStop;
     } else if (!/到台灣|前退房|前離開|^出發前往由布院|^\d{1,2}:\d{2}起飛/.test(event.label) || /取車|租車/.test(event.label)) {
@@ -242,12 +266,12 @@ function daily(d){
   if(car)deadlines.push(esc(car.at)+" 前還車 "+link(mapUrl(car.place),"門市導航","pin"));
   const route = d.title === "天神" && d.sleep === "福岡" ? "福岡・天神" : [...new Set([d.title, d.sleep].filter(Boolean))].join(" → ");
   const heading=idx===3&&d.title==="門司港(博多租車)"?"博多 → 門司港 → 由布院":idx===0&&d.title==="福岡"?"抵達福岡":idx===8&&d.title==="熊本"?"熊本出發":idx===5&&d.title==="由布院＋高千穗峽"?"由布院 → 高千穗 → 熊本":route;
-  const hasAirportRoute = idx === 0 && d.events.some((event, index) =>
-    eventPlace(event, d).id === "bread" && index > 0 && eventPlace(d.events[index - 1], d).id === "fukAirport"
-  );
-  const firstRoute = hasAirportRoute
+  const arrival = d.events.findIndex(event=>eventPlace(event,d).id==="fukAirport");
+  const nextStop = arrival>=0 && d.events[arrival+1] ? eventPlace(d.events[arrival+1],d) : null;
+  const airportLeg = transportByPair["fukAirport:"+nextStop?.id];
+  const firstRoute = airportLeg
     ? '<a class="action airport-shortcut" href="' + dateHash(d.date) + '/transport">' +
-      icon("pin") + '福岡機場 → 明太子麵包店（30–45 分鐘）</a>'
+      icon("route") + "福岡機場 → " + esc(nextStop.name) + "（" + esc(airportLeg.time) + "）</a>"
     : "";
   const stayText=stay?'<p class="meta">'+esc(stay.area)+' '+statusBadge(stay.status)+'</p><h3>'+esc(stay.name)+'</h3><p>'+short(stay.start)+' 至 '+short(stay.end)+'<br>入住 '+esc(stay.at)+' 起 · 退房 '+esc(stay.until)+' 前</p>'+publicAction(stay):'<h3>回程日</h3><a class="action" href="#info/flight">查看航班 '+icon("out")+'</a>';
   const dayNo=String(idx+1).padStart(2,"0");
